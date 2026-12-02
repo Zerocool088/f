@@ -1,0 +1,2974 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Menaxhimi i Punëve — 6 Punëtorë | Raporte Ditore &amp; Mujore</title>
+  <!-- Ngarkimi i Tailwind CSS për stilizim modern dhe responsiv -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+      @page {
+        margin: 12mm;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+  <!-- Kontejneri i njoftimeve (pa përdorur alert ose confirm) -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 no-print" aria-live="polite"></div>
+
+  <!-- ===================================================================== -->
+  <!-- EKRANI I HYRJES (LOGIN) & KONFIGURIMI I KREDENCIALEVE DHE TELEFONAVE -->
+  <!-- ===================================================================== -->
+  <div id="loginScreenContainer" class="min-h-screen bg-slate-50 py-8 px-4 sm:px-6 lg:px-8 flex items-center justify-center">
+    <div class="max-w-5xl w-full space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 border-b border-slate-100">
+          <div class="flex items-start sm:items-center gap-3.5">
+            <div class="w-12 h-12 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4" />
+              </svg>
+            </div>
+            <div>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 mb-1">
+                Hyrja në Sistem — Menaxheri &amp; 6 Punëtorët
+              </span>
+              <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                Kontrolli i Punëve &amp; Raportimi Ditor/Mujor
+              </h1>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                Hyni me <strong>username</strong> dhe <strong>password</strong> tuaj ose hapni konfigurimin për të ndryshuar emrat, kredencialet dhe numrat e telefonit para dërgimit.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            id="btnToggleSetupPanel"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-800 border border-slate-300 hover:bg-slate-200 transition shrink-0"
+            aria-expanded="false"
+            aria-controls="setupCredentialsPanel"
+          >
+            <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+            </svg>
+            Ndrysho Emrat, Login &amp; Telefonat
+          </button>
+        </div>
+
+        <!-- Forma e hyrjes -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-6">
+          <form id="loginForm" class="lg:col-span-6 space-y-4 bg-slate-50/80 border border-slate-200 rounded-2xl p-5">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Hyrje në Llogari</h2>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Menaxheri hap faqen e plotë të menaxhimit; secili punëtor hap vetëm pamjen e tij.
+              </p>
+            </div>
+
+            <div>
+              <label for="loginUsername" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Username <span class="text-rose-500">*</span>
+              </label>
+              <input
+                type="text"
+                id="loginUsername"
+                required
+                autocomplete="username"
+                placeholder="p.sh. admin ose puntor1"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+
+            <div>
+              <label for="loginPassword" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Password <span class="text-rose-500">*</span>
+              </label>
+              <input
+                type="password"
+                id="loginPassword"
+                required
+                autocomplete="current-password"
+                placeholder="Shkruani fjalëkalimin..."
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+
+            <p id="loginErrorMessage" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
+              Username ose password është i pasaktë. Kontrolloni kredencialet dhe provoni përsëri.
+            </p>
+
+            <button
+              type="submit"
+              class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 active:bg-indigo-800 transition shadow-sm"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+              </svg>
+              Hyr në Aplikacion
+            </button>
+          </form>
+
+          <!-- Pasqyra e shpejtë e llogarive aktuale (për lehtësi testimi dhe plotësimi) -->
+          <div class="lg:col-span-6 space-y-3 bg-white border border-slate-200 rounded-2xl p-5 flex flex-col justify-between">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="text-base font-bold text-slate-900">Kredencialet Aktuale të Ekipit</h2>
+                <span class="text-[11px] font-medium text-slate-500">Kliko për plotësim</span>
+              </div>
+
+              <!-- Kartela e Menaxherit -->
+              <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-indigo-50/80 border border-indigo-200/80">
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-indigo-950 truncate" id="hintManagerTitle">Menaxheri (Admin)</div>
+                  <div class="text-xs text-indigo-800 font-mono truncate" id="hintManagerCreds">admin / admin123</div>
+                </div>
+                <button
+                  type="button"
+                  data-quick-fill="manager"
+                  class="btn-quick-fill px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition shrink-0"
+                >
+                  Plotëso
+                </button>
+              </div>
+
+              <!-- Lista e 6 punëtorëve -->
+              <div id="loginWorkerHintsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            </div>
+
+            <p class="text-[11px] text-slate-500 pt-2 border-t border-slate-100">
+              Këshillë: Para se t'ua dërgoni linkun punëtorëve, ndryshoni fjalëkalimet dhe plotësoni numrat e telefonit (p.sh. <span class="font-mono">355691234567</span> ose <span class="font-mono">38344123456</span>).
+            </p>
+          </div>
+        </div>
+
+        <!-- Paneli i zgjerueshëm për konfigurimin e emrave, username, password dhe numrave të telefonit -->
+        <div id="setupCredentialsPanel" class="hidden mt-6 pt-6 border-t border-slate-200 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">
+                Konfigurimi i Menaxherit &amp; 6 Punëtorëve
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-500">
+                Ndryshoni emrin, username-in, password-in dhe numrin e telefonit (për WhatsApp) për secilin.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                id="btnResetDefaultAuth"
+                class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
+              >
+                Kthe parazgjedhjet
+              </button>
+              <button
+                type="button"
+                id="btnSaveAuthSetup"
+                class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-sm"
+              >
+                Ruaj Konfigurimin
+              </button>
+            </div>
+          </div>
+
+          <!-- Kredencialet e Menaxherit -->
+          <div class="bg-indigo-50/60 border border-indigo-200 rounded-2xl p-4 space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-indigo-900">
+              Llogaria e Menaxherit (Faqja e Plotë e Menaxhimit)
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="setupManagerName" class="block text-xs font-semibold text-slate-700 mb-1">Emri i Menaxherit</label>
+                <input
+                  type="text"
+                  id="setupManagerName"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+              <div>
+                <label for="setupManagerUsername" class="block text-xs font-semibold text-slate-700 mb-1">Username i Menaxherit</label>
+                <input
+                  type="text"
+                  id="setupManagerUsername"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+              <div>
+                <label for="setupManagerPassword" class="block text-xs font-semibold text-slate-700 mb-1">Password i Menaxherit</label>
+                <input
+                  type="text"
+                  id="setupManagerPassword"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Kredencialet dhe numrat e telefonit të 6 punëtorëve -->
+          <div id="setupWorkersGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APLIKACIONI KRYESOR (Pas Hyrjes: Pamja e Menaxherit ose Punëtorit)   -->
+  <!-- ===================================================================== -->
+  <div id="appShellContainer" class="hidden min-h-screen flex flex-col">
+    <!-- Shiriti i sipërm i navigimit dhe veprimeve kryesore -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col gap-4">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div class="flex items-start sm:items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+                  Kontrolli i Punëve &amp; Raportimi (6 Punëtorë)
+                </h1>
+                <span id="activeRoleBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800">
+                  Pamja: Menaxheri
+                </span>
+              </div>
+              <p id="headerSubtitle" class="text-xs sm:text-sm text-slate-500">
+                Caktimi i punëve ditore (1–10+), ndjekja sipas klientit e datave dhe llogaritja ditore/mujore
+              </p>
+            </div>
+          </div>
+
+          <!-- Informacioni i përdoruesit të kyçur & butoni Dalje (Logout) -->
+          <div class="flex flex-wrap items-center gap-2.5 self-start lg:self-auto">
+            <div class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-700">
+              Kyçur si: <strong id="currentLoggedUserLabel" class="text-slate-900">—</strong>
+            </div>
+            <button
+              type="button"
+              id="btnLogout"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
+              Dil (Logout)
+            </button>
+          </div>
+        </div>
+
+        <!-- Shiriti i veprimeve të Menaxherit (fshihet në pamjen e Punëtorit) -->
+        <div id="managerToolbarActions" class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              id="btnOpenBatchModal"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium bg-indigo-600 text-white hover:bg-indigo-700 active:bg-indigo-800 transition shadow-sm"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              Jep / Shto punë në grup (1–10+)
+            </button>
+
+            <button
+              type="button"
+              id="btnExportCsv"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              Eksporto CSV
+            </button>
+
+            <button
+              type="button"
+              id="btnPrintReport"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+              </svg>
+              Printo / PDF
+            </button>
+          </div>
+
+          <button
+            type="button"
+            id="btnToggleDataTools"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition"
+            aria-expanded="false"
+            aria-controls="dataManagementPanel"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            Të dhënat &amp; Backup
+          </button>
+        </div>
+      </div>
+
+      <!-- Paneli i menaxhimit të të dhënave (Backup JSON, Restore, Shembuj, Fshirje) -->
+      <div id="dataManagementPanel" class="hidden border-t border-slate-200 bg-slate-50 px-4 sm:px-6 lg:px-8 py-4">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div class="text-xs sm:text-sm text-slate-600">
+            Të dhënat ruhen automatikisht në shfletuesin tuaj (<span class="font-medium text-slate-800">LocalStorage</span>). Përdorni Backup JSON për kopje rezervë ose për t'i kaluar në kompjuter tjetër.
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              id="btnLoadSampleData"
+              class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition"
+            >
+              Ngarko të dhëna shembull
+            </button>
+            <button
+              type="button"
+              id="btnBackupJson"
+              class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 transition"
+            >
+              Ruaj Backup (JSON)
+            </button>
+            <label class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 transition cursor-pointer">
+              Rikthe Backup (JSON)
+              <input type="file" id="inputRestoreJson" accept=".json,application/json" class="hidden" />
+            </label>
+            <button
+              type="button"
+              id="btnClearAllData"
+              class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition"
+            >
+              Fshi të gjitha të dhënat
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8 flex-1">
+      <!-- =================================================================== -->
+      <!-- PAMJA E MENAXHERIT                                                  -->
+      <!-- =================================================================== -->
+      <div id="managerViewContainer" class="space-y-8">
+        <!-- SEKSIONI 1: RAPORTET DITORE DHE MUJORE -->
+        <section aria-labelledby="reportsHeading" class="space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 print-card">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-5 border-b border-slate-100">
+              <div>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 mb-1.5">
+                  Raportimi Kryesor — Të Gjithë Punëtorët
+                </span>
+                <h2 id="reportsHeading" class="text-lg sm:text-xl font-bold text-slate-900">
+                  Raporti Ditor &amp; Mujor i Punëve të Kryera
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                  Tregon sa punë ka kryer secili nga 6 punëtorët në ditën dhe muajin e zgjedhur, si dhe punët duke u procesuar ose të anuluara nga klienti.
+                </p>
+              </div>
+
+              <!-- Përzgjedhësit e Ditës dhe Muajit të Raportit -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:w-auto">
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                  <label for="reportDayInput" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">
+                    Dita e raportit
+                  </label>
+                  <div class="flex items-center gap-1.5">
+                    <input
+                      type="date"
+                      id="reportDayInput"
+                      class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    />
+                    <button
+                      type="button"
+                      id="btnTodayReport"
+                      class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition shrink-0 no-print"
+                      title="Kalo te dita e sotme"
+                    >
+                      Sot
+                    </button>
+                  </div>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                  <label for="reportMonthInput" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">
+                    Muaji i raportit
+                  </label>
+                  <div class="flex items-center gap-1.5">
+                    <input
+                      type="month"
+                      id="reportMonthInput"
+                      class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    />
+                    <button
+                      type="button"
+                      id="btnCurrentMonthReport"
+                      class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition shrink-0 no-print"
+                      title="Kalo te muaji aktual"
+                    >
+                      Ky muaj
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Përmbledhja totale e firmës -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 my-5">
+              <div class="rounded-xl bg-emerald-50/70 border border-emerald-200/80 p-4">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold uppercase tracking-wider text-emerald-800">Kryer në Ditë</span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                </div>
+                <div class="mt-2 flex items-baseline justify-between">
+                  <span id="totalDayCompleted" class="text-3xl font-bold text-emerald-900">0</span>
+                  <span id="labelSelectedDay" class="text-xs font-medium text-emerald-700">—</span>
+                </div>
+                <p class="text-xs text-emerald-700/80 mt-1">Punë të përfunduara në këtë ditë (të 6 punëtorët)</p>
+              </div>
+
+              <div class="rounded-xl bg-indigo-50/70 border border-indigo-200/80 p-4">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold uppercase tracking-wider text-indigo-800">Kryer në Muaj</span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+                </div>
+                <div class="mt-2 flex items-baseline justify-between">
+                  <span id="totalMonthCompleted" class="text-3xl font-bold text-indigo-900">0</span>
+                  <span id="labelSelectedMonth" class="text-xs font-medium text-indigo-700">—</span>
+                </div>
+                <p class="text-xs text-indigo-700/80 mt-1">Punë të përfunduara në muajin e zgjedhur</p>
+              </div>
+
+              <div class="rounded-xl bg-amber-50/80 border border-amber-200/80 p-4">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold uppercase tracking-wider text-amber-800">Duke u Procesuar</span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                </div>
+                <div class="mt-2 flex items-baseline justify-between">
+                  <span id="totalInProgress" class="text-3xl font-bold text-amber-900">0</span>
+                  <span class="text-xs font-medium text-amber-700">Aktive</span>
+                </div>
+                <p class="text-xs text-amber-700/80 mt-1">Punë që po kryhen aktualisht nga ekipi</p>
+              </div>
+
+              <div class="rounded-xl bg-rose-50/80 border border-rose-200/80 p-4">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold uppercase tracking-wider text-rose-800">Anuluar nga Klienti</span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                </div>
+                <div class="mt-2 flex items-baseline justify-between">
+                  <span id="totalCancelledByClient" class="text-3xl font-bold text-rose-900">0</span>
+                  <span class="text-xs font-medium text-rose-700">Të anuluara</span>
+                </div>
+                <p class="text-xs text-rose-700/80 mt-1">Punë të anuluara nga klientët (vetëm te menaxheri)</p>
+              </div>
+            </div>
+
+            <!-- 6 Kartelat individuale të punëtorëve -->
+            <div id="workerReportCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6"></div>
+
+            <!-- Tabela përmbledhëse e raportit për 6 punëtorët -->
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-600">
+                    <th class="py-3 px-4">Punëtori</th>
+                    <th class="py-3 px-4 text-center">Kryer në Ditë (<span id="thDayLabel" class="lowercase font-normal">—</span>)</th>
+                    <th class="py-3 px-4 text-center">Kryer në Muaj (<span id="thMonthLabel" class="lowercase font-normal">—</span>)</th>
+                    <th class="py-3 px-4 text-center">Duke u Procesuar</th>
+                    <th class="py-3 px-4 text-center">Anuluar nga Klienti</th>
+                    <th class="py-3 px-4 text-right no-print">Veprime</th>
+                  </tr>
+                </thead>
+                <tbody id="workerSummaryTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                <tfoot id="workerSummaryTableFoot" class="bg-slate-50 border-t-2 border-slate-200 font-bold text-sm text-slate-900"></tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SEKSIONI 2: MESAZHET E DITËS PËR WHATSAPP (Për çdo punëtor + të 6 punëtorët) -->
+        <section aria-labelledby="whatsappManagerHeading" class="no-print">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-slate-100">
+              <div>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 mb-1">
+                  Ndarje e Shpejtë — WhatsApp
+                </span>
+                <h2 id="whatsappManagerHeading" class="text-base sm:text-lg font-bold text-slate-900">
+                  Gjenerimi i Mesazheve të Ditës për WhatsApp
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-500">
+                  Zgjidhni punëtorin ose gjeneroni mesazhet e ditës për të 6 punëtorët, kopjoni tekstin ose hapni direkt bisedën në WhatsApp.
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2.5">
+                <div>
+                  <label for="waTargetWorkerSelect" class="sr-only">Zgjidh punëtorin për WhatsApp</label>
+                  <select
+                    id="waTargetWorkerSelect"
+                    class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  ></select>
+                </div>
+                <button
+                  type="button"
+                  id="btnCopySingleWa"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-800 border border-slate-300 hover:bg-slate-200 transition"
+                >
+                  Kopjo tekstin
+                </button>
+                <a
+                  id="linkOpenSingleWa"
+                  href="#"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-sm"
+                >
+                  Hap WhatsApp
+                </a>
+                <button
+                  type="button"
+                  id="btnGenerateAllSixWa"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition"
+                >
+                  Gjenero për të 6 punëtorët
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <div class="lg:col-span-7">
+                <label for="waMessagePreviewTextarea" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Teksti i gatshëm i mesazhit (<span id="waPreviewDateLabel">—</span>)
+                </label>
+                <textarea
+                  id="waMessagePreviewTextarea"
+                  rows="7"
+                  class="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-xs sm:text-sm text-slate-800 font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                ></textarea>
+              </div>
+              <div class="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex flex-col justify-between space-y-3">
+                <div class="space-y-1.5">
+                  <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Numrat e Telefonit (6 Punëtorë)</div>
+                  <p class="text-xs text-slate-500">
+                    Nëse punëtori ka numër telefoni të ruajtur, „Hap WhatsApp“ hap direkt bisedën me atë numër. Për t'i ndryshuar, dilni te ekrani i hyrjes dhe hapni „Ndrysho Emrat, Login &amp; Telefonat“.
+                  </p>
+                </div>
+                <div id="waWorkerPhoneSummary" class="space-y-1.5 text-xs"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SEKSIONI 3: FORMA E SHTIMIT / EDITIMIT TË PUNËS -->
+        <section aria-labelledby="taskFormHeading" class="no-print">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
+              <div>
+                <h2 id="taskFormHeading" class="text-base sm:text-lg font-bold text-slate-900">
+                  Jep / Cakto Punë të Re për Punëtor
+                </h2>
+                <p id="taskFormSubtitle" class="text-xs sm:text-sm text-slate-500">
+                  Zgjidhni punëtorin, klientin, përshkrimin e punës, datën e marrjes dhe statusin (Duke u procesuar, E përfunduar ose E anuluar nga klienti).
+                </p>
+              </div>
+              <button
+                type="button"
+                id="btnCancelEdit"
+                class="hidden px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition self-start"
+              >
+                Anulo ndryshimin
+              </button>
+            </div>
+
+            <form id="taskForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4">
+              <input type="hidden" id="editingTaskId" value="" />
+
+              <div class="lg:col-span-3">
+                <label for="taskWorker" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Punëtori <span class="text-rose-500">*</span>
+                </label>
+                <select
+                  id="taskWorker"
+                  required
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                ></select>
+              </div>
+
+              <div class="lg:col-span-3">
+                <label for="taskClient" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Klienti <span class="text-rose-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="taskClient"
+                  list="existingClientsList"
+                  required
+                  placeholder="p.sh. Kompania Alba, Market Besa..."
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+                <datalist id="existingClientsList"></datalist>
+              </div>
+
+              <div class="lg:col-span-6">
+                <label for="taskDescription" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Përshkrimi / Titulli i punës <span class="text-rose-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="taskDescription"
+                  required
+                  placeholder="p.sh. Përgatitje raporti mujor, Montim pajisjeje, Faturim..."
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+
+              <div class="lg:col-span-3">
+                <label for="taskAssignedDate" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Data e marrjes <span class="text-rose-500">*</span>
+                </label>
+                <input
+                  type="date"
+                  id="taskAssignedDate"
+                  required
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+
+              <div class="lg:col-span-3">
+                <label for="taskStatus" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Statusi i punës
+                </label>
+                <select
+                  id="taskStatus"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                >
+                  <option value="in_progress">Duke u procesuar</option>
+                  <option value="completed">E përfunduar</option>
+                  <option value="cancelled_by_client">E anuluar nga klienti</option>
+                </select>
+              </div>
+
+              <div class="lg:col-span-3">
+                <label for="taskCompletedDate" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Data e përfundimit
+                </label>
+                <input
+                  type="date"
+                  id="taskCompletedDate"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 disabled:bg-slate-100 disabled:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+
+              <div class="lg:col-span-3 flex items-end">
+                <button
+                  type="submit"
+                  id="btnSubmitTask"
+                  class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 active:bg-indigo-800 transition shadow-sm"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                  <span id="submitTaskLabel">Regjistro Punën</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- SEKSIONI 4: TABELA E PUNËVE TË REGJISTRUARA & FILTRAT -->
+        <section aria-labelledby="tasksTableHeading">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 print-card">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-5">
+              <div>
+                <h2 id="tasksTableHeading" class="text-base sm:text-lg font-bold text-slate-900">
+                  Lista e Plotë e Punëve (<span id="filteredTasksCount">0</span>)
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-500">
+                  Shikoni punët sipas punëtorit, klientit, statusit ose datave; ndryshoni statusin me një klikim.
+                </p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 no-print">
+                <input
+                  type="search"
+                  id="filterSearch"
+                  placeholder="Kërko punë ose klient..."
+                  class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+
+                <select
+                  id="filterWorker"
+                  class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                >
+                  <option value="all">Të 6 punëtorët</option>
+                </select>
+
+                <select
+                  id="filterClient"
+                  class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                >
+                  <option value="all">Të gjithë klientët</option>
+                </select>
+
+                <select
+                  id="filterStatus"
+                  class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                >
+                  <option value="all">Të gjitha statuset</option>
+                  <option value="in_progress">Duke u procesuar</option>
+                  <option value="completed">E përfunduar</option>
+                  <option value="cancelled_by_client">E anuluar nga klienti</option>
+                </select>
+
+                <button
+                  type="button"
+                  id="btnResetFilters"
+                  class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
+                >
+                  Pastro filtrat
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-600">
+                    <th class="py-3 px-4">Punëtori</th>
+                    <th class="py-3 px-4">Klienti</th>
+                    <th class="py-3 px-4">Përshkrimi i punës</th>
+                    <th class="py-3 px-4">Data e marrjes</th>
+                    <th class="py-3 px-4">Data e përfundimit</th>
+                    <th class="py-3 px-4">Statusi</th>
+                    <th class="py-3 px-4 text-right no-print">Veprime</th>
+                  </tr>
+                </thead>
+                <tbody id="tasksTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+              </table>
+            </div>
+
+            <div id="emptyTasksState" class="hidden text-center py-10 px-4">
+              <p class="text-sm font-medium text-slate-700">Nuk u gjetën punë me filtrat aktualë.</p>
+              <p class="text-xs text-slate-500 mt-1">
+                Shtoni një punë të re, përdorni „Jep / Shto punë në grup (1–10+)“ ose ngarkoni të dhëna shembull nga menuja „Të dhënat &amp; Backup“.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- PAMJA E PUNËTORIT (Vetëm punët e tij: Duke u procesuar / E përfunduar) -->
+      <!-- =================================================================== -->
+      <div id="workerViewContainer" class="hidden space-y-6">
+        <section aria-labelledby="workerPortalHeading" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-5 border-b border-slate-100">
+            <div>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 mb-1.5">
+                Hapësira Personale e Punëtorit
+              </span>
+              <h2 id="workerPortalHeading" class="text-lg sm:text-xl font-bold text-slate-900">
+                Punët e Mia — <span id="workerPortalNameLabel">Punëtori 1</span>
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                Shihni vetëm punët tuaja që janë <strong>Duke u procesuar</strong> ose <strong>E përfunduar</strong> dhe shënoni përfundimin e tyre.
+              </p>
+            </div>
+
+            <!-- Veprimet e shpejta të punëtorit për WhatsApp -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                id="btnWorkerCopyWa"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-800 border border-slate-300 hover:bg-slate-200 transition"
+              >
+                Kopjo listën (WhatsApp)
+              </button>
+              <a
+                id="linkWorkerOpenWa"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-sm"
+              >
+                Hap WhatsApp
+              </a>
+            </div>
+          </div>
+
+          <!-- Përmbledhja personale e punëtorit -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 my-5">
+            <div class="rounded-xl bg-amber-50/80 border border-amber-200/80 p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-amber-800">Duke u Procesuar</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+              </div>
+              <div class="mt-2 flex items-baseline justify-between">
+                <span id="workerPortalInProgressCount" class="text-3xl font-bold text-amber-900">0</span>
+                <span class="text-xs font-medium text-amber-700">Për t'u kryer</span>
+              </div>
+              <p class="text-xs text-amber-700/80 mt-1">Punë aktive të caktuara për ju</p>
+            </div>
+
+            <div class="rounded-xl bg-emerald-50/70 border border-emerald-200/80 p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-emerald-800">Të Përfunduara (Gjithsej)</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              </div>
+              <div class="mt-2 flex items-baseline justify-between">
+                <span id="workerPortalCompletedCount" class="text-3xl font-bold text-emerald-900">0</span>
+                <span class="text-xs font-medium text-emerald-700">Të kryera</span>
+              </div>
+              <p class="text-xs text-emerald-700/80 mt-1">Punë që i keni mbaruar / përfunduar</p>
+            </div>
+
+            <div class="rounded-xl bg-indigo-50/70 border border-indigo-200/80 p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-indigo-800">Kryer Sot</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+              </div>
+              <div class="mt-2 flex items-baseline justify-between">
+                <span id="workerPortalTodayCompletedCount" class="text-3xl font-bold text-indigo-900">0</span>
+                <span id="workerPortalTodayLabel" class="text-xs font-medium text-indigo-700">—</span>
+              </div>
+              <p class="text-xs text-indigo-700/80 mt-1">Punë të përfunduara nga ju sot</p>
+            </div>
+          </div>
+
+          <!-- Filtrat e punëtorit -->
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                data-worker-tab="all_active"
+                class="worker-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm transition"
+              >
+                Të gjitha punët e mia
+              </button>
+              <button
+                type="button"
+                data-worker-tab="in_progress"
+                class="worker-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
+              >
+                Duke u procesuar
+              </button>
+              <button
+                type="button"
+                data-worker-tab="completed"
+                class="worker-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
+              >
+                E përfunduar
+              </button>
+            </div>
+
+            <input
+              type="search"
+              id="workerPortalSearch"
+              placeholder="Kërko klient ose punë..."
+              class="w-full sm:w-64 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+
+          <!-- Tabela e punëve të punëtorit -->
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-600">
+                  <th class="py-3 px-4">Klienti</th>
+                  <th class="py-3 px-4">Përshkrimi i punës</th>
+                  <th class="py-3 px-4">Data e marrjes</th>
+                  <th class="py-3 px-4">Data e përfundimit</th>
+                  <th class="py-3 px-4">Statusi</th>
+                  <th class="py-3 px-4 text-right">Veprimi im</th>
+                </tr>
+              </thead>
+              <tbody id="workerPortalTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+
+          <div id="workerPortalEmptyState" class="hidden text-center py-10 px-4">
+            <p class="text-sm font-medium text-slate-700">Nuk keni punë aktive ose të përfunduara në këtë filtrim.</p>
+            <p class="text-xs text-slate-500 mt-1">
+              Kur menaxheri ju cakton punë, ato do të shfaqen këtu automatikisht.
+            </p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="border-t border-slate-200 bg-white py-4 mt-8 no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+        <span>Sistem i pavarur për menaxhimin e punëve dhe raporteve ditore/mujore.</span>
+        <span id="storageStatsLabel">0 punë të ruajtura</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- MODAL PËR SHTIM TË SHPEJTË TË SHUMË PUNËVE (1–10+ PUNË PËR PUNËTOR) -->
+  <div
+    id="batchModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-[1px] p-4 no-print"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="batchModalTitle"
+  >
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 id="batchModalTitle" class="text-base sm:text-lg font-bold text-slate-900">
+            Jep / Shto punë në grup (1–10+ punë)
+          </h3>
+          <p class="text-xs text-slate-500">
+            Caktoni shpejt disa punë për një punëtor në të njëjtën ditë marrjeje.
+          </p>
+        </div>
+        <button
+          type="button"
+          id="btnCloseBatchModal"
+          class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition"
+          aria-label="Mbyll dritaren"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="batchForm" class="p-5 overflow-y-auto space-y-4 flex-1">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          <div>
+            <label for="batchWorker" class="block text-xs font-semibold text-slate-700 mb-1">
+              Punëtori <span class="text-rose-500">*</span>
+            </label>
+            <select
+              id="batchWorker"
+              required
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            ></select>
+          </div>
+
+          <div>
+            <label for="batchAssignedDate" class="block text-xs font-semibold text-slate-700 mb-1">
+              Data e marrjes <span class="text-rose-500">*</span>
+            </label>
+            <input
+              type="date"
+              id="batchAssignedDate"
+              required
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+
+          <div>
+            <label for="batchRowCountPreset" class="block text-xs font-semibold text-slate-700 mb-1">
+              Gjenero numër rreshtash
+            </label>
+            <div class="flex items-center gap-2">
+              <select
+                id="batchRowCountPreset"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              >
+                <option value="3">3 punë</option>
+                <option value="5" selected>5 punë</option>
+                <option value="8">8 punë</option>
+                <option value="10">10 punë</option>
+                <option value="12">12 punë</option>
+              </select>
+              <button
+                type="button"
+                id="btnApplyRowCount"
+                class="px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition shrink-0"
+              >
+                Vendos
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="batchRowsContainer" class="space-y-2.5"></div>
+
+        <button
+          type="button"
+          id="btnAddBatchRow"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          Shto edhe 1 rresht pune
+        </button>
+      </form>
+
+      <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <span id="batchValidCountLabel" class="text-xs font-medium text-slate-600">
+          0 punë të plotësuara gati për regjistrim
+        </span>
+        <div class="flex items-center justify-end gap-2">
+          <button
+            type="button"
+            id="btnCancelBatchModal"
+            class="px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 transition"
+          >
+            Anulo
+          </button>
+          <button
+            type="button"
+            id="btnSaveBatchTasks"
+            class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-sm"
+          >
+            Ruaj të gjitha punët
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PËR KONFIRMIM TË SIGURT (pa përdorur confirm()) -->
+  <div
+    id="confirmModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 no-print"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="confirmModalTitle"
+  >
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-5 space-y-4">
+      <div>
+        <h3 id="confirmModalTitle" class="text-base font-bold text-slate-900">Konfirmo veprimin</h3>
+        <p id="confirmModalMessage" class="text-sm text-slate-600 mt-1">Jeni i sigurt?</p>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button
+          type="button"
+          id="btnConfirmCancel"
+          class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
+        >
+          Anulo
+        </button>
+        <button
+          type="button"
+          id="btnConfirmAccept"
+          class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition"
+        >
+          Konfirmo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Çelësat e ruajtjes në localStorage
+      const STORAGE_KEYS = {
+        AUTH_CONFIG: 'firm_6_workers_auth_config_v2',
+        SESSION: 'firm_6_workers_session_v2',
+        TASKS: 'firm_6_workers_tasks_v1',
+      };
+
+      const VALID_STATUSES = ['in_progress', 'completed', 'cancelled_by_client'];
+
+      // Konfigurimi parazgjedhur i Menaxherit dhe 6 Punëtorëve (emër, username, password, telefon)
+      const DEFAULT_AUTH_CONFIG = {
+        manager: {
+          name: 'Menaxheri',
+          username: 'admin',
+          password: '123',
+        },
+        workers: [
+          { id: 'w1', defaultName: 'Punëtori 1', name: 'Punëtori 1', username: 'puntor1', password: '111', phone: '' },
+          { id: 'w2', defaultName: 'Punëtori 2', name: 'Punëtori 2', username: 'puntor2', password: '222', phone: '' },
+          { id: 'w3', defaultName: 'Punëtori 3', name: 'Punëtori 3', username: 'puntor3', password: '333', phone: '' },
+          { id: 'w4', defaultName: 'Punëtori 4', name: 'Punëtori 4', username: 'puntor4', password: '444', phone: '' },
+          { id: 'w5', defaultName: 'Punëtori 5', name: 'Punëtori 5', username: 'puntor5', password: '555', phone: '' },
+          { id: 'w6', defaultName: 'Punëtori 6', name: 'Punëtori 6', username: 'puntor6', password: '666', phone: '' },
+        ],
+      };
+
+      // Gjendja e aplikacionit në memorie
+      const state = {
+        session: null, // null | { role: 'manager' | 'worker', workerId?: string, username: string, name: string }
+        authConfig: null,
+        workerTab: 'all_active', // 'all_active' | 'in_progress' | 'completed'
+        workerSearch: '',
+        tasks: [],
+        reportDay: '',
+        reportMonth: '',
+        filters: {
+          search: '',
+          workerId: 'all',
+          client: 'all',
+          status: 'all',
+        },
+        pendingConfirmAction: null,
+      };
+
+      function cloneDefaultAuth() {
+        return {
+          manager: { ...DEFAULT_AUTH_CONFIG.manager },
+          workers: DEFAULT_AUTH_CONFIG.workers.map((w) => ({ ...w })),
+        };
+      }
+
+      // Ndihmës për data dhe orë lokale
+      function getLocalDateString(dateObj = new Date()) {
+        const year = dateObj.getFullYear();
+        const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const day = String(dateObj.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      }
+
+      function getLocalMonthString(dateObj = new Date()) {
+        const year = dateObj.getFullYear();
+        const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+        return `${year}-${month}`;
+      }
+
+      function formatDisplayDate(dateStr) {
+        if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return '—';
+        const [y, m, d] = dateStr.split('-');
+        return `${d}/${m}/${y}`;
+      }
+
+      function formatDisplayMonth(monthStr) {
+        if (!monthStr || !/^\d{4}-\d{2}$/.test(monthStr)) return '—';
+        const monthsSq = [
+          'Janar', 'Shkurt', 'Mars', 'Prill', 'Maj', 'Qershor',
+          'Korrik', 'Gusht', 'Shtator', 'Tetor', 'Nëntor', 'Dhjetor',
+        ];
+        const [y, m] = monthStr.split('-');
+        const idx = parseInt(m, 10) - 1;
+        return `${monthsSq[idx] || m} ${y}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function generateId() {
+        return 'tsk_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+      }
+
+      function normalizeStatus(rawStatus) {
+        return VALID_STATUSES.includes(rawStatus) ? rawStatus : 'in_progress';
+      }
+
+      function getStatusLabelSq(status) {
+        switch (normalizeStatus(status)) {
+          case 'completed':
+            return 'E përfunduar';
+          case 'cancelled_by_client':
+            return 'E anuluar nga klienti';
+          default:
+            return 'Duke u procesuar';
+        }
+      }
+
+      function sanitizePhoneForWa(rawPhone) {
+        return String(rawPhone ?? '').replace(/[^\d]/g, '');
+      }
+
+      // Njoftime vizuale (toast)
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+
+        const styles = {
+          success: 'bg-emerald-900 text-emerald-50 border-emerald-700',
+          error: 'bg-rose-900 text-rose-50 border-rose-700',
+          info: 'bg-slate-900 text-slate-50 border-slate-700',
+        };
+
+        const toast = document.createElement('div');
+        toast.className = `border rounded-xl px-4 py-3 text-sm font-medium shadow-lg transition-all duration-200 ${styles[type] || styles.info}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => toast.remove(), 220);
+        }, 3200);
+      }
+
+      // Modal konfirmimi (pa confirm())
+      function openConfirmModal(title, message, onConfirm) {
+        state.pendingConfirmAction = onConfirm;
+        document.getElementById('confirmModalTitle').textContent = title;
+        document.getElementById('confirmModalMessage').textContent = message;
+        const modal = document.getElementById('confirmModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeConfirmModal() {
+        state.pendingConfirmAction = null;
+        const modal = document.getElementById('confirmModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      // Kopjim i sigurt në clipboard (me fallback për iFrame)
+      function copyTextToClipboard(text, successMsg = 'Teksti u kopjua në kujtesë.') {
+        if (!text) {
+          showToast('Nuk ka tekst për t’u kopjuar.', 'info');
+          return;
+        }
+        try {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'fixed';
+          textarea.style.left = '-9999px';
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textarea);
+          showToast(successMsg, 'success');
+        } catch (err) {
+          console.error('Gabim gjatë kopjimit:', err);
+          showToast('Nuk u arrit të kopjohet teksti.', 'error');
+        }
+      }
+
+      // Ngarkimi dhe ruajtja e konfigurimit, sesionit dhe punëve
+      function loadFromStorage() {
+        const fallbackAuth = cloneDefaultAuth();
+        try {
+          const rawAuth = localStorage.getItem(STORAGE_KEYS.AUTH_CONFIG);
+          if (rawAuth) {
+            const parsed = JSON.parse(rawAuth);
+            const mgrName = (parsed.manager && String(parsed.manager.name || '').trim()) || fallbackAuth.manager.name;
+            const mgrUser = (parsed.manager && String(parsed.manager.username || '').trim()) || fallbackAuth.manager.username;
+            const mgrPass = (parsed.manager && String(parsed.manager.password ?? '')) || fallbackAuth.manager.password;
+
+            const workers = fallbackAuth.workers.map((def, idx) => {
+              const wObj = Array.isArray(parsed.workers) ? parsed.workers[idx] : null;
+              return {
+                id: def.id,
+                defaultName: def.defaultName,
+                name: (wObj && String(wObj.name || '').trim()) || def.defaultName,
+                username: (wObj && String(wObj.username || '').trim()) || def.username,
+                password: wObj && String(wObj.password ?? '').length > 0 ? String(wObj.password) : def.password,
+                phone: wObj && wObj.phone ? String(wObj.phone).trim() : '',
+              };
+            });
+
+            state.authConfig = {
+              manager: { name: mgrName, username: mgrUser, password: mgrPass },
+              workers,
+            };
+          } else {
+            state.authConfig = fallbackAuth;
+          }
+        } catch (err) {
+          console.error('Gabim gjatë leximit të kredencialeve:', err);
+          state.authConfig = fallbackAuth;
+        }
+
+        try {
+          const rawSession = localStorage.getItem(STORAGE_KEYS.SESSION);
+          if (rawSession) {
+            const parsedSession = JSON.parse(rawSession);
+            if (parsedSession && parsedSession.role === 'manager') {
+              state.session = {
+                role: 'manager',
+                username: state.authConfig.manager.username,
+                name: state.authConfig.manager.name,
+              };
+            } else if (parsedSession && parsedSession.role === 'worker' && parsedSession.workerId) {
+              const w = state.authConfig.workers.find((item) => item.id === parsedSession.workerId);
+              if (w) {
+                state.session = {
+                  role: 'worker',
+                  workerId: w.id,
+                  username: w.username,
+                  name: w.name,
+                };
+              }
+            }
+          }
+        } catch (err) {
+          state.session = null;
+        }
+
+        try {
+          const rawTasks = localStorage.getItem(STORAGE_KEYS.TASKS);
+          if (rawTasks) {
+            const parsedTasks = JSON.parse(rawTasks);
+            state.tasks = Array.isArray(parsedTasks)
+              ? parsedTasks.map((t) => ({
+                  ...t,
+                  status: normalizeStatus(t.status),
+                }))
+              : [];
+          } else {
+            state.tasks = [];
+          }
+        } catch (err) {
+          console.error('Gabim gjatë leximit të punëve:', err);
+          state.tasks = [];
+        }
+      }
+
+      function saveAuthConfigToStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.AUTH_CONFIG, JSON.stringify(state.authConfig));
+        } catch (err) {
+          console.error('Gabim gjatë ruajtjes së kredencialeve:', err);
+          showToast('Nuk u arrit të ruhen kredencialet në shfletues.', 'error');
+        }
+      }
+
+      function saveSessionToStorage() {
+        try {
+          if (state.session) {
+            localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(state.session));
+          } else {
+            localStorage.removeItem(STORAGE_KEYS.SESSION);
+          }
+        } catch (err) {
+          // Injorohet nëse localStorage nuk lejon
+        }
+      }
+
+      function saveTasksToStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.TASKS, JSON.stringify(state.tasks));
+          updateFooterStats();
+        } catch (err) {
+          console.error('Gabim gjatë ruajtjes së punëve:', err);
+          showToast('Nuk u arrit të ruhen punët në shfletues.', 'error');
+        }
+      }
+
+      function updateFooterStats() {
+        const label = document.getElementById('storageStatsLabel');
+        if (label) {
+          const completedCount = state.tasks.filter((t) => normalizeStatus(t.status) === 'completed').length;
+          label.textContent = `${state.tasks.length} punë gjithsej (${completedCount} të përfunduara)`;
+        }
+      }
+
+      function getWorkerById(workerId) {
+        return state.authConfig.workers.find((w) => w.id === workerId) || null;
+      }
+
+      function getWorkerName(workerId) {
+        const found = getWorkerById(workerId);
+        return found ? found.name : 'Punëtor i panjohur';
+      }
+
+      // Renderimi i ekranit të hyrjes dhe panelit të konfigurimit
+      function renderLoginHintsAndSetup() {
+        const mgr = state.authConfig.manager;
+        document.getElementById('hintManagerTitle').textContent = `${mgr.name} (Pamja e Plotë)`;
+        document.getElementById('hintManagerCreds').textContent = `${mgr.username} / ${mgr.password}`;
+
+        const hintsContainer = document.getElementById('loginWorkerHintsList');
+        hintsContainer.innerHTML = state.authConfig.workers
+          .map(
+            (w, idx) => `
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-800 truncate">P${idx + 1}: ${escapeHtml(w.name)}</div>
+                <div class="text-[11px] text-slate-600 font-mono truncate">${escapeHtml(w.username)} / ${escapeHtml(w.password)}</div>
+              </div>
+              <button
+                type="button"
+                data-worker-id="${w.id}"
+                class="btn-quick-fill-worker px-2 py-1 rounded-lg text-[11px] font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 transition shrink-0"
+              >
+                Plotëso
+              </button>
+            </div>
+          `
+          )
+          .join('');
+
+        // Popullimi i fushave të konfigurimit
+        document.getElementById('setupManagerName').value = mgr.name;
+        document.getElementById('setupManagerUsername').value = mgr.username;
+        document.getElementById('setupManagerPassword').value = mgr.password;
+
+        const setupGrid = document.getElementById('setupWorkersGrid');
+        setupGrid.innerHTML = state.authConfig.workers
+          .map(
+            (w, idx) => `
+            <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3" data-setup-worker-id="${w.id}">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-700">
+                  Punëtori #${idx + 1} (${escapeHtml(w.defaultName)})
+                </span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Emri i punëtorit</label>
+                  <input
+                    type="text"
+                    class="setup-w-name w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    value="${escapeHtml(w.name)}"
+                  />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Numri i telefonit (WhatsApp)</label>
+                  <input
+                    type="tel"
+                    class="setup-w-phone w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    value="${escapeHtml(w.phone || '')}"
+                    placeholder="p.sh. 355691234567"
+                  />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Username</label>
+                  <input
+                    type="text"
+                    class="setup-w-user w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    value="${escapeHtml(w.username)}"
+                  />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Password</label>
+                  <input
+                    type="text"
+                    class="setup-w-pass w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    value="${escapeHtml(w.password)}"
+                  />
+                </div>
+              </div>
+            </div>
+          `
+          )
+          .join('');
+      }
+
+      // Ndërrimi mes ekranit të hyrjes dhe aplikacionit kryesor
+      function applySessionShell() {
+        const loginScreen = document.getElementById('loginScreenContainer');
+        const appShell = document.getElementById('appShellContainer');
+
+        if (!state.session) {
+          loginScreen.classList.remove('hidden');
+          appShell.classList.add('hidden');
+          renderLoginHintsAndSetup();
+          return;
+        }
+
+        loginScreen.classList.add('hidden');
+        appShell.classList.remove('hidden');
+
+        const isManager = state.session.role === 'manager';
+        const badge = document.getElementById('activeRoleBadge');
+        const subtitle = document.getElementById('headerSubtitle');
+        const loggedLabel = document.getElementById('currentLoggedUserLabel');
+        const managerToolbar = document.getElementById('managerToolbarActions');
+        const managerView = document.getElementById('managerViewContainer');
+        const workerView = document.getElementById('workerViewContainer');
+
+        loggedLabel.textContent = `${state.session.name} (@${state.session.username})`;
+
+        if (isManager) {
+          badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800';
+          badge.textContent = 'Pamja: Menaxheri';
+          subtitle.textContent = 'Caktimi i punëve ditore (1–10+), ndjekja sipas klientit e datave dhe llogaritja ditore/mujore';
+          managerToolbar.classList.remove('hidden');
+          managerView.classList.remove('hidden');
+          workerView.classList.add('hidden');
+          refreshWorkerSelects();
+          refreshClientOptions();
+          renderReports();
+          renderWhatsAppManagerSection();
+          renderTasksTable();
+        } else {
+          const workerObj = getWorkerById(state.session.workerId);
+          const workerName = workerObj ? workerObj.name : state.session.name;
+          badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800';
+          badge.textContent = `Pamja: Punëtori (${workerName})`;
+          subtitle.textContent = `Po shihni vetëm punët tuaja („Duke u procesuar“ dhe „E përfunduar“) për ${workerName}`;
+          managerToolbar.classList.add('hidden');
+          document.getElementById('dataManagementPanel').classList.add('hidden');
+          managerView.classList.add('hidden');
+          workerView.classList.remove('hidden');
+          renderWorkerPortal();
+        }
+      }
+
+      // Përditësimi i dropdown-eve të punëtorëve (në pamjen e Menaxherit)
+      function refreshWorkerSelects() {
+        const taskWorkerSelect = document.getElementById('taskWorker');
+        const batchWorkerSelect = document.getElementById('batchWorker');
+        const filterWorkerSelect = document.getElementById('filterWorker');
+        const waTargetSelect = document.getElementById('waTargetWorkerSelect');
+
+        const currentTaskWorker = taskWorkerSelect.value;
+        const currentBatchWorker = batchWorkerSelect.value;
+        const currentFilterWorker = state.filters.workerId;
+        const currentWaWorker = waTargetSelect.value;
+
+        const optionsHtml = state.authConfig.workers
+          .map((w) => `<option value="${w.id}">${escapeHtml(w.name)}</option>`)
+          .join('');
+
+        taskWorkerSelect.innerHTML = optionsHtml;
+        batchWorkerSelect.innerHTML = optionsHtml;
+        waTargetSelect.innerHTML = optionsHtml;
+        filterWorkerSelect.innerHTML = `<option value="all">Të 6 punëtorët</option>` + optionsHtml;
+
+        if (currentTaskWorker && getWorkerById(currentTaskWorker)) taskWorkerSelect.value = currentTaskWorker;
+        if (currentBatchWorker && getWorkerById(currentBatchWorker)) batchWorkerSelect.value = currentBatchWorker;
+        if (currentWaWorker && getWorkerById(currentWaWorker)) waTargetSelect.value = currentWaWorker;
+
+        if (currentFilterWorker === 'all' || getWorkerById(currentFilterWorker)) {
+          filterWorkerSelect.value = currentFilterWorker;
+        } else {
+          filterWorkerSelect.value = 'all';
+          state.filters.workerId = 'all';
+        }
+      }
+
+      // Përditësimi i listës së klientëve
+      function refreshClientOptions() {
+        const clientSet = new Set();
+        state.tasks.forEach((t) => {
+          const clean = (t.client || '').trim();
+          if (clean) clientSet.add(clean);
+        });
+        const sortedClients = Array.from(clientSet).sort((a, b) => a.localeCompare(b, 'sq'));
+
+        document.getElementById('existingClientsList').innerHTML = sortedClients
+          .map((c) => `<option value="${escapeHtml(c)}"></option>`)
+          .join('');
+
+        const filterClientSelect = document.getElementById('filterClient');
+        const prevClient = state.filters.client;
+        filterClientSelect.innerHTML =
+          `<option value="all">Të gjithë klientët</option>` +
+          sortedClients.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+
+        if (prevClient !== 'all' && sortedClients.includes(prevClient)) {
+          filterClientSelect.value = prevClient;
+        } else {
+          filterClientSelect.value = 'all';
+          state.filters.client = 'all';
+        }
+      }
+
+      // Llogaritja e statistikave ditore dhe mujore për secilin nga 6 punëtorët
+      function computeWorkerMetrics() {
+        const day = state.reportDay;
+        const month = state.reportMonth;
+
+        let totalDayCompleted = 0;
+        let totalMonthCompleted = 0;
+        let totalInProgress = 0;
+        let totalCancelledByClient = 0;
+
+        const metricsByWorker = state.authConfig.workers.map((worker) => {
+          let dayCompleted = 0;
+          let monthCompleted = 0;
+          let inProgress = 0;
+          let cancelledByClient = 0;
+
+          for (const task of state.tasks) {
+            if (task.workerId !== worker.id) continue;
+            const st = normalizeStatus(task.status);
+
+            if (st === 'completed') {
+              if (day && task.completedDate === day) dayCompleted += 1;
+              if (month && typeof task.completedDate === 'string' && task.completedDate.startsWith(month + '-')) {
+                monthCompleted += 1;
+              }
+            } else if (st === 'cancelled_by_client') {
+              cancelledByClient += 1;
+            } else {
+              inProgress += 1;
+            }
+          }
+
+          totalDayCompleted += dayCompleted;
+          totalMonthCompleted += monthCompleted;
+          totalInProgress += inProgress;
+          totalCancelledByClient += cancelledByClient;
+
+          return {
+            worker,
+            dayCompleted,
+            monthCompleted,
+            inProgress,
+            cancelledByClient,
+          };
+        });
+
+        return {
+          metricsByWorker,
+          totalDayCompleted,
+          totalMonthCompleted,
+          totalInProgress,
+          totalCancelledByClient,
+        };
+      }
+
+      // Renderimi i raporteve ditore dhe mujore
+      function renderReports() {
+        const dayFormatted = formatDisplayDate(state.reportDay);
+        const monthFormatted = formatDisplayMonth(state.reportMonth);
+
+        document.getElementById('labelSelectedDay').textContent = dayFormatted;
+        document.getElementById('labelSelectedMonth').textContent = monthFormatted;
+        document.getElementById('thDayLabel').textContent = dayFormatted;
+        document.getElementById('thMonthLabel').textContent = monthFormatted;
+
+        const {
+          metricsByWorker,
+          totalDayCompleted,
+          totalMonthCompleted,
+          totalInProgress,
+          totalCancelledByClient,
+        } = computeWorkerMetrics();
+
+        document.getElementById('totalDayCompleted').textContent = totalDayCompleted;
+        document.getElementById('totalMonthCompleted').textContent = totalMonthCompleted;
+        document.getElementById('totalInProgress').textContent = totalInProgress;
+        document.getElementById('totalCancelledByClient').textContent = totalCancelledByClient;
+
+        document.getElementById('workerReportCards').innerHTML = metricsByWorker
+          .map(
+            (item, idx) => `
+            <div class="rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-white hover:border-indigo-200 transition p-4 flex flex-col justify-between print-card">
+              <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200/70">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-8 h-8 rounded-lg bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                    P${idx + 1}
+                  </span>
+                  <div class="truncate">
+                    <h3 class="font-bold text-slate-900 text-sm truncate">${escapeHtml(item.worker.name)}</h3>
+                    <p class="text-xs text-slate-500">
+                      ${item.inProgress} duke u procesuar • ${item.cancelledByClient} anuluar
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  data-assign-worker="${item.worker.id}"
+                  class="btn-assign-to-worker px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition shrink-0 no-print"
+                >
+                  + Jep punë
+                </button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3 pt-3">
+                <div class="rounded-lg bg-emerald-50 border border-emerald-200/80 p-2.5">
+                  <div class="text-[11px] font-semibold uppercase tracking-wide text-emerald-700">Kryer në Ditë</div>
+                  <div class="text-2xl font-bold text-emerald-900 mt-0.5">${item.dayCompleted}</div>
+                  <div class="text-[11px] text-emerald-700/80">${dayFormatted}</div>
+                </div>
+
+                <div class="rounded-lg bg-indigo-50 border border-indigo-200/80 p-2.5">
+                  <div class="text-[11px] font-semibold uppercase tracking-wide text-indigo-700">Kryer në Muaj</div>
+                  <div class="text-2xl font-bold text-indigo-900 mt-0.5">${item.monthCompleted}</div>
+                  <div class="text-[11px] text-indigo-700/80 truncate">${monthFormatted}</div>
+                </div>
+              </div>
+            </div>
+          `
+          )
+          .join('');
+
+        document.getElementById('workerSummaryTableBody').innerHTML = metricsByWorker
+          .map(
+            (item) => `
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="py-3 px-4 font-semibold text-slate-900">${escapeHtml(item.worker.name)}</td>
+              <td class="py-3 px-4 text-center">
+                <span class="inline-flex items-center justify-center min-w-[2rem] px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                  ${item.dayCompleted}
+                </span>
+              </td>
+              <td class="py-3 px-4 text-center">
+                <span class="inline-flex items-center justify-center min-w-[2rem] px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">
+                  ${item.monthCompleted}
+                </span>
+              </td>
+              <td class="py-3 px-4 text-center">
+                <span class="inline-flex items-center justify-center min-w-[2rem] px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
+                  ${item.inProgress}
+                </span>
+              </td>
+              <td class="py-3 px-4 text-center">
+                <span class="inline-flex items-center justify-center min-w-[2rem] px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">
+                  ${item.cancelledByClient}
+                </span>
+              </td>
+              <td class="py-3 px-4 text-right whitespace-nowrap no-print">
+                <div class="inline-flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    data-assign-worker="${item.worker.id}"
+                    class="btn-assign-to-worker text-xs font-semibold text-emerald-700 hover:text-emerald-900 hover:underline"
+                  >
+                    + Jep punë
+                  </button>
+                  <button
+                    type="button"
+                    data-filter-worker="${item.worker.id}"
+                    class="btn-filter-by-worker text-xs font-semibold text-indigo-600 hover:text-indigo-800 hover:underline"
+                  >
+                    Filtro
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `
+          )
+          .join('');
+
+        document.getElementById('workerSummaryTableFoot').innerHTML = `
+          <tr>
+            <td class="py-3 px-4">TOTALI I FIRMËS (6 PUNËTORË)</td>
+            <td class="py-3 px-4 text-center text-emerald-800">${totalDayCompleted}</td>
+            <td class="py-3 px-4 text-center text-indigo-800">${totalMonthCompleted}</td>
+            <td class="py-3 px-4 text-center text-amber-800">${totalInProgress}</td>
+            <td class="py-3 px-4 text-center text-rose-800">${totalCancelledByClient}</td>
+            <td class="py-3 px-4 text-right no-print">
+              <button
+                type="button"
+                data-filter-worker="all"
+                class="btn-filter-by-worker text-xs font-semibold text-slate-600 hover:text-slate-900 hover:underline"
+              >
+                Të gjitha
+              </button>
+            </td>
+          </tr>
+        `;
+      }
+
+      // Gjenerimi i tekstit të punëve të ditës për një punëtor (për WhatsApp)
+      function buildWorkerDayWhatsAppMessage(workerId, targetDate) {
+        const worker = getWorkerById(workerId);
+        const workerName = worker ? worker.name : 'Punëtori';
+        const dayStr = targetDate || state.reportDay || getLocalDateString();
+        const dayLabel = formatDisplayDate(dayStr);
+
+        // Për punëtorin dërgojmë punët e caktuara/aktive ose të përfunduara në atë ditë (pa shënuar si të anuluara nga klienti)
+        const matchingTasks = state.tasks.filter((t) => {
+          if (t.workerId !== workerId) return false;
+          const st = normalizeStatus(t.status);
+          if (st === 'cancelled_by_client') return false;
+          return t.assignedDate === dayStr || (st === 'completed' && t.completedDate === dayStr);
+        });
+
+        const lines = [
+          `Përshëndetje ${workerName},`,
+          `Punët e ditës (${dayLabel}):`,
+          '',
+        ];
+
+        if (matchingTasks.length === 0) {
+          lines.push('Nuk ka punë të regjistruara për këtë ditë.');
+        } else {
+          matchingTasks.forEach((t, index) => {
+            lines.push(`${index + 1}. [${t.client}] ${t.description} — ${getStatusLabelSq(t.status)}`);
+          });
+        }
+
+        return lines.join('\n');
+      }
+
+      function buildWhatsAppShareUrl(phoneRaw, messageText) {
+        const cleanPhone = sanitizePhoneForWa(phoneRaw);
+        const encodedText = encodeURIComponent(messageText);
+        if (cleanPhone.length >= 6) {
+          return `https://wa.me/${cleanPhone}?text=${encodedText}`;
+        }
+        return `https://api.whatsapp.com/send?text=${encodedText}`;
+      }
+
+      function renderWhatsAppManagerSection() {
+        const workerId = document.getElementById('waTargetWorkerSelect').value || 'w1';
+        const worker = getWorkerById(workerId);
+        const dayStr = state.reportDay || getLocalDateString();
+
+        document.getElementById('waPreviewDateLabel').textContent = formatDisplayDate(dayStr);
+        const msg = buildWorkerDayWhatsAppMessage(workerId, dayStr);
+        document.getElementById('waMessagePreviewTextarea').value = msg;
+
+        const linkEl = document.getElementById('linkOpenSingleWa');
+        linkEl.href = buildWhatsAppShareUrl(worker ? worker.phone : '', msg);
+
+        const phoneSummaryEl = document.getElementById('waWorkerPhoneSummary');
+        phoneSummaryEl.innerHTML = state.authConfig.workers
+          .map((w) => {
+            const hasPhone = sanitizePhoneForWa(w.phone).length >= 6;
+            return `
+              <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
+                <span class="font-semibold text-slate-800 truncate">${escapeHtml(w.name)}</span>
+                <span class="font-mono text-xs ${hasPhone ? 'text-emerald-700 font-semibold' : 'text-slate-400'}">
+                  ${hasPhone ? escapeHtml(w.phone) : 'Pa numër'}
+                </span>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function renderStatusBadge(status) {
+        const st = normalizeStatus(status);
+        if (st === 'completed') {
+          return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                    E përfunduar
+                  </span>`;
+        }
+        if (st === 'cancelled_by_client') {
+          return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">
+                    <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>
+                    E anuluar nga klienti
+                  </span>`;
+        }
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>
+                  Duke u procesuar
+                </span>`;
+      }
+
+      function getFilteredTasks() {
+        const searchLower = state.filters.search.trim().toLowerCase();
+        return state.tasks
+          .filter((task) => {
+            const st = normalizeStatus(task.status);
+            if (state.filters.workerId !== 'all' && task.workerId !== state.filters.workerId) return false;
+            if (state.filters.client !== 'all' && task.client !== state.filters.client) return false;
+            if (state.filters.status !== 'all' && st !== state.filters.status) return false;
+            if (searchLower) {
+              const wName = getWorkerName(task.workerId).toLowerCase();
+              const cName = (task.client || '').toLowerCase();
+              const desc = (task.description || '').toLowerCase();
+              if (!wName.includes(searchLower) && !cName.includes(searchLower) && !desc.includes(searchLower)) {
+                return false;
+              }
+            }
+            return true;
+          })
+          .sort((a, b) => {
+            const dateCmp = (b.assignedDate || '').localeCompare(a.assignedDate || '');
+            if (dateCmp !== 0) return dateCmp;
+            return (b.createdAt || 0) - (a.createdAt || 0);
+          });
+      }
+
+      function renderTasksTable() {
+        const filtered = getFilteredTasks();
+        const tbody = document.getElementById('tasksTableBody');
+        const emptyState = document.getElementById('emptyTasksState');
+        document.getElementById('filteredTasksCount').textContent = filtered.length;
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = '';
+          emptyState.classList.remove('hidden');
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+        tbody.innerHTML = filtered
+          .map((task) => {
+            const st = normalizeStatus(task.status);
+            const isCompleted = st === 'completed';
+            const toggleBtnLabel = isCompleted ? 'Kthe në proces' : 'Përfundo sot';
+            const toggleBtnClass = isCompleted
+              ? 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'
+              : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100';
+
+            return `
+              <tr class="hover:bg-slate-50/80 transition align-top">
+                <td class="py-3 px-4 font-semibold text-slate-900 whitespace-nowrap">
+                  ${escapeHtml(getWorkerName(task.workerId))}
+                </td>
+                <td class="py-3 px-4 text-slate-800 font-medium">
+                  ${escapeHtml(task.client)}
+                </td>
+                <td class="py-3 px-4 text-slate-700 max-w-md">
+                  ${escapeHtml(task.description)}
+                </td>
+                <td class="py-3 px-4 text-slate-600 whitespace-nowrap">
+                  ${formatDisplayDate(task.assignedDate)}
+                </td>
+                <td class="py-3 px-4 text-slate-600 whitespace-nowrap">
+                  ${isCompleted ? formatDisplayDate(task.completedDate) : '<span class="text-slate-400">—</span>'}
+                </td>
+                <td class="py-3 px-4 whitespace-nowrap">
+                  ${renderStatusBadge(st)}
+                </td>
+                <td class="py-3 px-4 text-right whitespace-nowrap no-print">
+                  <div class="inline-flex items-center justify-end gap-1.5">
+                    <button
+                      type="button"
+                      data-action="toggle-status"
+                      data-task-id="${task.id}"
+                      class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${toggleBtnClass}"
+                    >
+                      ${toggleBtnLabel}
+                    </button>
+                    <button
+                      type="button"
+                      data-action="edit"
+                      data-task-id="${task.id}"
+                      class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
+                    >
+                      Edito
+                    </button>
+                    <button
+                      type="button"
+                      data-action="delete"
+                      data-task-id="${task.id}"
+                      class="px-2.5 py-1 rounded-lg text-xs font-medium bg-rose-50 text-rose-700 hover:bg-rose-100 transition"
+                    >
+                      Fshi
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+      }
+
+      // Renderimi i pamjes së Punëtorit (vetëm punët e tij: 'in_progress' dhe 'completed')
+      function renderWorkerPortal() {
+        const workerId = state.session && state.session.workerId ? state.session.workerId : 'w1';
+        const workerObj = getWorkerById(workerId);
+        const workerName = workerObj ? workerObj.name : 'Punëtori';
+        const todayStr = getLocalDateString();
+
+        document.getElementById('workerPortalNameLabel').textContent = workerName;
+        document.getElementById('workerPortalTodayLabel').textContent = formatDisplayDate(todayStr);
+
+        const waMsg = buildWorkerDayWhatsAppMessage(workerId, todayStr);
+        document.getElementById('linkWorkerOpenWa').href = buildWhatsAppShareUrl(workerObj ? workerObj.phone : '', waMsg);
+
+        const workerVisibleTasks = state.tasks.filter((t) => {
+          if (t.workerId !== workerId) return false;
+          const st = normalizeStatus(t.status);
+          return st === 'in_progress' || st === 'completed';
+        });
+
+        let inProgressCount = 0;
+        let completedCount = 0;
+        let todayCompletedCount = 0;
+
+        for (const t of workerVisibleTasks) {
+          const st = normalizeStatus(t.status);
+          if (st === 'in_progress') {
+            inProgressCount += 1;
+          } else if (st === 'completed') {
+            completedCount += 1;
+            if (t.completedDate === todayStr) todayCompletedCount += 1;
+          }
+        }
+
+        document.getElementById('workerPortalInProgressCount').textContent = inProgressCount;
+        document.getElementById('workerPortalCompletedCount').textContent = completedCount;
+        document.getElementById('workerPortalTodayCompletedCount').textContent = todayCompletedCount;
+
+        document.querySelectorAll('.worker-tab-btn').forEach((btn) => {
+          const tab = btn.getAttribute('data-worker-tab');
+          const active = tab === state.workerTab;
+          btn.className = active
+            ? 'worker-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm transition'
+            : 'worker-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        });
+
+        const searchLower = state.workerSearch.trim().toLowerCase();
+        const filteredWorkerTasks = workerVisibleTasks
+          .filter((t) => {
+            const st = normalizeStatus(t.status);
+            if (state.workerTab === 'in_progress' && st !== 'in_progress') return false;
+            if (state.workerTab === 'completed' && st !== 'completed') return false;
+            if (searchLower) {
+              const clientName = (t.client || '').toLowerCase();
+              const desc = (t.description || '').toLowerCase();
+              if (!clientName.includes(searchLower) && !desc.includes(searchLower)) return false;
+            }
+            return true;
+          })
+          .sort((a, b) => {
+            const dateCmp = (b.assignedDate || '').localeCompare(a.assignedDate || '');
+            if (dateCmp !== 0) return dateCmp;
+            return (b.createdAt || 0) - (a.createdAt || 0);
+          });
+
+        const tbody = document.getElementById('workerPortalTableBody');
+        const emptyState = document.getElementById('workerPortalEmptyState');
+
+        if (filteredWorkerTasks.length === 0) {
+          tbody.innerHTML = '';
+          emptyState.classList.remove('hidden');
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+        tbody.innerHTML = filteredWorkerTasks
+          .map((task) => {
+            const st = normalizeStatus(task.status);
+            const isCompleted = st === 'completed';
+
+            const actionControl = isCompleted
+              ? `<button
+                   type="button"
+                   data-worker-action="reopen"
+                   data-task-id="${task.id}"
+                   class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
+                 >
+                   Kthe duke u procesuar
+                 </button>`
+              : `<div class="inline-flex items-center justify-end gap-1.5">
+                   <input
+                     type="date"
+                     data-worker-complete-date="${task.id}"
+                     value="${todayStr}"
+                     aria-label="Data e përfundimit"
+                     class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                   />
+                   <button
+                     type="button"
+                     data-worker-action="complete"
+                     data-task-id="${task.id}"
+                     class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-sm"
+                   >
+                     Përfundo punën
+                   </button>
+                 </div>`;
+
+            return `
+              <tr class="hover:bg-slate-50/80 transition align-top">
+                <td class="py-3 px-4 font-semibold text-slate-900">${escapeHtml(task.client)}</td>
+                <td class="py-3 px-4 text-slate-700 max-w-md">${escapeHtml(task.description)}</td>
+                <td class="py-3 px-4 text-slate-600 whitespace-nowrap">${formatDisplayDate(task.assignedDate)}</td>
+                <td class="py-3 px-4 text-slate-600 whitespace-nowrap">
+                  ${isCompleted ? formatDisplayDate(task.completedDate) : '<span class="text-slate-400">—</span>'}
+                </td>
+                <td class="py-3 px-4 whitespace-nowrap">${renderStatusBadge(st)}</td>
+                <td class="py-3 px-4 text-right whitespace-nowrap">${actionControl}</td>
+              </tr>
+            `;
+          })
+          .join('');
+      }
+
+      function syncCompletedDateInput() {
+        const statusSelect = document.getElementById('taskStatus');
+        const completedDateInput = document.getElementById('taskCompletedDate');
+        if (statusSelect.value === 'completed') {
+          completedDateInput.disabled = false;
+          if (!completedDateInput.value) {
+            completedDateInput.value = getLocalDateString();
+          }
+        } else {
+          completedDateInput.value = '';
+          completedDateInput.disabled = true;
+        }
+      }
+
+      function resetTaskForm() {
+        document.getElementById('editingTaskId').value = '';
+        document.getElementById('taskFormHeading').textContent = 'Jep / Cakto Punë të Re për Punëtor';
+        document.getElementById('taskFormSubtitle').textContent =
+          'Zgjidhni punëtorin, klientin, përshkrimin e punës, datën e marrjes dhe statusin (Duke u procesuar, E përfunduar ose E anuluar nga klienti).';
+        document.getElementById('submitTaskLabel').textContent = 'Regjistro Punën';
+        document.getElementById('btnCancelEdit').classList.add('hidden');
+        document.getElementById('taskClient').value = '';
+        document.getElementById('taskDescription').value = '';
+        document.getElementById('taskAssignedDate').value = getLocalDateString();
+        document.getElementById('taskStatus').value = 'in_progress';
+        syncCompletedDateInput();
+      }
+
+      function focusAssignFormForWorker(workerId) {
+        if (workerId && getWorkerById(workerId)) {
+          document.getElementById('taskWorker').value = workerId;
+        }
+        document.getElementById('taskForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => document.getElementById('taskClient').focus(), 250);
+      }
+
+      function startEditingTask(taskId) {
+        const task = state.tasks.find((t) => t.id === taskId);
+        if (!task) return;
+
+        document.getElementById('editingTaskId').value = task.id;
+        document.getElementById('taskFormHeading').textContent = 'Ndrysho Punën Ekzistuese';
+        document.getElementById('taskFormSubtitle').textContent =
+          'Përditësoni të dhënat, statusin ose datën e përfundimit dhe klikoni „Ruaj Ndryshimet“.';
+        document.getElementById('submitTaskLabel').textContent = 'Ruaj Ndryshimet';
+        document.getElementById('btnCancelEdit').classList.remove('hidden');
+
+        document.getElementById('taskWorker').value = task.workerId;
+        document.getElementById('taskClient').value = task.client;
+        document.getElementById('taskDescription').value = task.description;
+        document.getElementById('taskAssignedDate').value = task.assignedDate || getLocalDateString();
+        const st = normalizeStatus(task.status);
+        document.getElementById('taskStatus').value = st;
+
+        const completedDateInput = document.getElementById('taskCompletedDate');
+        if (st === 'completed') {
+          completedDateInput.disabled = false;
+          completedDateInput.value = task.completedDate || getLocalDateString();
+        } else {
+          completedDateInput.value = '';
+          completedDateInput.disabled = true;
+        }
+
+        document.getElementById('taskForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      // Modali Batch (1–10+ punë)
+      function createBatchRowElement(index) {
+        const div = document.createElement('div');
+        div.className = 'batch-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-slate-50/70 p-2.5 rounded-xl border border-slate-200';
+        div.innerHTML = `
+          <div class="sm:col-span-1 text-xs font-bold text-slate-500 px-1">#${index}</div>
+          <div class="sm:col-span-4">
+            <input
+              type="text"
+              list="existingClientsList"
+              placeholder="Klienti..."
+              class="batch-client w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+          <div class="sm:col-span-5">
+            <input
+              type="text"
+              placeholder="Përshkrimi i punës..."
+              class="batch-desc w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+          <div class="sm:col-span-2 flex items-center justify-end gap-1.5">
+            <select
+              class="batch-status w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            >
+              <option value="in_progress">Duke u procesuar</option>
+              <option value="completed">E përfunduar</option>
+              <option value="cancelled_by_client">Anuluar nga klienti</option>
+            </select>
+            <button
+              type="button"
+              class="btn-remove-batch-row p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+              title="Hiq rreshtin"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        `;
+        return div;
+      }
+
+      function renumberBatchRows() {
+        document.querySelectorAll('#batchRowsContainer .batch-row').forEach((row, idx) => {
+          const numEl = row.querySelector('div:first-child');
+          if (numEl) numEl.textContent = `#${idx + 1}`;
+        });
+        updateBatchValidCount();
+      }
+
+      function setBatchRowCount(count) {
+        const container = document.getElementById('batchRowsContainer');
+        container.innerHTML = '';
+        const safeCount = Math.max(1, Math.min(25, parseInt(count, 10) || 5));
+        for (let i = 1; i <= safeCount; i++) {
+          container.appendChild(createBatchRowElement(i));
+        }
+        updateBatchValidCount();
+      }
+
+      function updateBatchValidCount() {
+        let valid = 0;
+        document.querySelectorAll('#batchRowsContainer .batch-row').forEach((row) => {
+          const client = row.querySelector('.batch-client').value.trim();
+          const desc = row.querySelector('.batch-desc').value.trim();
+          if (client && desc) valid += 1;
+        });
+        document.getElementById('batchValidCountLabel').textContent =
+          `${valid} ${valid === 1 ? 'punë e plotësuar' : 'punë të plotësuara'} gati për regjistrim`;
+      }
+
+      function openBatchModal() {
+        document.getElementById('batchAssignedDate').value = getLocalDateString();
+        document.getElementById('batchRowCountPreset').value = '5';
+        setBatchRowCount(5);
+        const modal = document.getElementById('batchModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeBatchModal() {
+        const modal = document.getElementById('batchModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      // Eksportimi CSV
+      function exportTasksToCsv() {
+        if (state.tasks.length === 0) {
+          showToast('Nuk ka punë për të eksportuar.', 'info');
+          return;
+        }
+
+        const headers = ['Punëtori', 'Klienti', 'Përshkrimi i punës', 'Data e marrjes', 'Data e përfundimit', 'Statusi'];
+        const csvCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+
+        const rows = state.tasks.map((t) => {
+          const st = normalizeStatus(t.status);
+          return [
+            csvCell(getWorkerName(t.workerId)),
+            csvCell(t.client),
+            csvCell(t.description),
+            csvCell(t.assignedDate || ''),
+            csvCell(st === 'completed' ? t.completedDate || '' : ''),
+            csvCell(getStatusLabelSq(st)),
+          ];
+        });
+
+        const csvContent = '\uFEFF' + [headers.map(csvCell).join(';'), ...rows.map((r) => r.join(';'))].join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `raport_pune_${state.reportDay || getLocalDateString()}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast('Skedari CSV u shkarkua me sukses.', 'success');
+      }
+
+      // Backup dhe Restore JSON
+      function backupDataJson() {
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          version: 2,
+          authConfig: state.authConfig,
+          tasks: state.tasks,
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `backup_punet_${getLocalDateString()}.json`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast('Backup JSON u shkarkua.', 'success');
+      }
+
+      function restoreDataJson(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          try {
+            const parsed = JSON.parse(event.target.result);
+            if (!parsed || !Array.isArray(parsed.tasks)) {
+              showToast('Skedari JSON nuk ka formatin e duhur.', 'error');
+              return;
+            }
+
+            if (parsed.authConfig && parsed.authConfig.manager && Array.isArray(parsed.authConfig.workers)) {
+              const fallback = cloneDefaultAuth();
+              state.authConfig = {
+                manager: {
+                  name: String(parsed.authConfig.manager.name || fallback.manager.name).trim() || fallback.manager.name,
+                  username: String(parsed.authConfig.manager.username || fallback.manager.username).trim() || fallback.manager.username,
+                  password: String(parsed.authConfig.manager.password ?? fallback.manager.password),
+                },
+                workers: fallback.workers.map((def, idx) => {
+                  const wObj = parsed.authConfig.workers[idx];
+                  return {
+                    id: def.id,
+                    defaultName: def.defaultName,
+                    name: (wObj && String(wObj.name || '').trim()) || def.defaultName,
+                    username: (wObj && String(wObj.username || '').trim()) || def.username,
+                    password: wObj && String(wObj.password ?? '').length > 0 ? String(wObj.password) : def.password,
+                    phone: wObj && wObj.phone ? String(wObj.phone).trim() : '',
+                  };
+                }),
+              };
+              saveAuthConfigToStorage();
+            }
+
+            state.tasks = parsed.tasks
+              .filter((t) => t && typeof t.client === 'string' && typeof t.description === 'string')
+              .map((t) => ({ ...t, status: normalizeStatus(t.status) }));
+            saveTasksToStorage();
+            applySessionShell();
+            showToast('Të dhënat u rikthyen me sukses nga Backup-i.', 'success');
+          } catch (err) {
+            console.error('Gabim gjatë rikthimit të JSON:', err);
+            showToast('Gabim gjatë leximit të skedarit JSON.', 'error');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function loadSampleData() {
+        const today = getLocalDateString();
+        const currentMonth = getLocalMonthString();
+        const yesterdayDate = new Date();
+        yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+        const yesterday =
+          getLocalMonthString(yesterdayDate) === currentMonth
+            ? getLocalDateString(yesterdayDate)
+            : `${currentMonth}-01`;
+
+        const sampleTasks = [
+          {
+            id: generateId(),
+            workerId: 'w1',
+            client: 'Kompania Alba',
+            description: 'Përgatitje raporti ditor i shitjeve',
+            assignedDate: today,
+            completedDate: today,
+            status: 'completed',
+            createdAt: Date.now() - 9000,
+          },
+          {
+            id: generateId(),
+            workerId: 'w1',
+            client: 'Market Besa',
+            description: 'Kontroll faturash dhe inventar',
+            assignedDate: today,
+            completedDate: '',
+            status: 'in_progress',
+            createdAt: Date.now() - 8000,
+          },
+          {
+            id: generateId(),
+            workerId: 'w2',
+            client: 'Ndërtimi Iliria',
+            description: 'Verifikim dokumentacioni teknik',
+            assignedDate: today,
+            completedDate: today,
+            status: 'completed',
+            createdAt: Date.now() - 7000,
+          },
+          {
+            id: generateId(),
+            workerId: 'w2',
+            client: 'Kompania Alba',
+            description: 'Porosi e anuluar nga klienti për modifikim',
+            assignedDate: today,
+            completedDate: '',
+            status: 'cancelled_by_client',
+            createdAt: Date.now() - 6000,
+          },
+          {
+            id: generateId(),
+            workerId: 'w3',
+            client: 'Klinika Shëndeti',
+            description: 'Kalibrim pajisjeje dhe raport',
+            assignedDate: yesterday,
+            completedDate: yesterday,
+            status: 'completed',
+            createdAt: Date.now() - 5000,
+          },
+          {
+            id: generateId(),
+            workerId: 'w4',
+            client: 'Hotel Rozafa',
+            description: 'Servisim linje dhe testime',
+            assignedDate: today,
+            completedDate: '',
+            status: 'in_progress',
+            createdAt: Date.now() - 4000,
+          },
+          {
+            id: generateId(),
+            workerId: 'w5',
+            client: 'Agjencia Drita',
+            description: 'Dorëzim materialesh dhe faturim',
+            assignedDate: today,
+            completedDate: today,
+            status: 'completed',
+            createdAt: Date.now() - 3000,
+          },
+          {
+            id: generateId(),
+            workerId: 'w6',
+            client: 'Market Besa',
+            description: 'Audit i shpejtë i pikës së shitjes',
+            assignedDate: today,
+            completedDate: today,
+            status: 'completed',
+            createdAt: Date.now() - 2000,
+          },
+        ];
+
+        state.tasks = [...sampleTasks, ...state.tasks];
+        saveTasksToStorage();
+        refreshClientOptions();
+        renderReports();
+        renderWhatsAppManagerSection();
+        renderTasksTable();
+        showToast('U shtuan 8 punë shembull për testimin e llogarive dhe raporteve.', 'success');
+      }
+
+      // Lidhja e ngjarjeve
+      function bindEvents() {
+        // Hapja/mbyllja e panelit të konfigurimit në ekranin e hyrjes
+        document.getElementById('btnToggleSetupPanel').addEventListener('click', (e) => {
+          const panel = document.getElementById('setupCredentialsPanel');
+          const willOpen = panel.classList.contains('hidden');
+          panel.classList.toggle('hidden');
+          e.currentTarget.setAttribute('aria-expanded', String(willOpen));
+        });
+
+        // Plotësimi i shpejtë i formës së hyrjes
+        document.querySelector('button[data-quick-fill="manager"]').addEventListener('click', () => {
+          document.getElementById('loginUsername').value = state.authConfig.manager.username;
+          document.getElementById('loginPassword').value = state.authConfig.manager.password;
+          document.getElementById('loginErrorMessage').classList.add('hidden');
+        });
+
+        document.getElementById('loginWorkerHintsList').addEventListener('click', (e) => {
+          const btn = e.target.closest('.btn-quick-fill-worker');
+          if (!btn) return;
+          const w = getWorkerById(btn.getAttribute('data-worker-id'));
+          if (!w) return;
+          document.getElementById('loginUsername').value = w.username;
+          document.getElementById('loginPassword').value = w.password;
+          document.getElementById('loginErrorMessage').classList.add('hidden');
+        });
+
+        // Ruajtja e konfigurimit të Menaxherit dhe 6 Punëtorëve
+        document.getElementById('btnSaveAuthSetup').addEventListener('click', () => {
+          const mgrName = document.getElementById('setupManagerName').value.trim() || 'Menaxheri';
+          const mgrUser = document.getElementById('setupManagerUsername').value.trim();
+          const mgrPass = document.getElementById('setupManagerPassword').value;
+
+          if (!mgrUser || !mgrPass) {
+            showToast('Username dhe password i Menaxherit nuk mund të jenë bosh.', 'error');
+            return;
+          }
+
+          const cards = document.querySelectorAll('#setupWorkersGrid [data-setup-worker-id]');
+          const updatedWorkers = [];
+          let hasValidationError = false;
+
+          cards.forEach((card, idx) => {
+            const def = DEFAULT_AUTH_CONFIG.workers[idx];
+            const wName = card.querySelector('.setup-w-name').value.trim() || def.defaultName;
+            const wPhone = card.querySelector('.setup-w-phone').value.trim();
+            const wUser = card.querySelector('.setup-w-user').value.trim();
+            const wPass = card.querySelector('.setup-w-pass').value;
+
+            if (!wUser || !wPass) {
+              hasValidationError = true;
+            }
+
+            updatedWorkers.push({
+              id: def.id,
+              defaultName: def.defaultName,
+              name: wName,
+              username: wUser,
+              password: wPass,
+              phone: wPhone,
+            });
+          });
+
+          if (hasValidationError) {
+            showToast('Secili punëtor duhet të ketë username dhe password të plotësuar.', 'error');
+            return;
+          }
+
+          state.authConfig = {
+            manager: { name: mgrName, username: mgrUser, password: mgrPass },
+            workers: updatedWorkers,
+          };
+          saveAuthConfigToStorage();
+          renderLoginHintsAndSetup();
+          showToast('Konfigurimi i emrave, kredencialeve dhe telefonave u ruajt.', 'success');
+        });
+
+        document.getElementById('btnResetDefaultAuth').addEventListener('click', () => {
+          openConfirmModal(
+            'Kthe konfigurimin bazë',
+            'Dëshironi të riktheni emrat, username-et, fjalëkalimet dhe telefonat bazë?',
+            () => {
+              state.authConfig = cloneDefaultAuth();
+              saveAuthConfigToStorage();
+              renderLoginHintsAndSetup();
+              showToast('Konfigurimi bazë u rikthye.', 'info');
+            }
+          );
+        });
+
+        // Dorëzimi i formës së hyrjes (Login)
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const inputUser = document.getElementById('loginUsername').value.trim().toLowerCase();
+          const inputPass = document.getElementById('loginPassword').value;
+          const errEl = document.getElementById('loginErrorMessage');
+
+          const mgr = state.authConfig.manager;
+          if (inputUser === mgr.username.toLowerCase() && inputPass === mgr.password) {
+            errEl.classList.add('hidden');
+            state.session = { role: 'manager', username: mgr.username, name: mgr.name };
+            saveSessionToStorage();
+            applySessionShell();
+            showToast(`Mirësevini, ${mgr.name}!`, 'success');
+            return;
+          }
+
+          const matchedWorker = state.authConfig.workers.find(
+            (w) => w.username.toLowerCase() === inputUser && w.password === inputPass
+          );
+          if (matchedWorker) {
+            errEl.classList.add('hidden');
+            state.session = {
+              role: 'worker',
+              workerId: matchedWorker.id,
+              username: matchedWorker.username,
+              name: matchedWorker.name,
+            };
+            saveSessionToStorage();
+            applySessionShell();
+            showToast(`Mirësevini, ${matchedWorker.name}!`, 'success');
+            return;
+          }
+
+          errEl.classList.remove('hidden');
+        });
+
+        // Dalja (Logout)
+        document.getElementById('btnLogout').addEventListener('click', () => {
+          state.session = null;
+          saveSessionToStorage();
+          document.getElementById('loginPassword').value = '';
+          applySessionShell();
+          showToast('Dolët nga llogaria.', 'info');
+        });
+
+        // WhatsApp te Menaxheri
+        document.getElementById('waTargetWorkerSelect').addEventListener('change', renderWhatsAppManagerSection);
+
+        document.getElementById('btnCopySingleWa').addEventListener('click', () => {
+          const text = document.getElementById('waMessagePreviewTextarea').value;
+          copyTextToClipboard(text, 'Mesazhi për WhatsApp u kopjua.');
+        });
+
+        document.getElementById('btnGenerateAllSixWa').addEventListener('click', () => {
+          const dayStr = state.reportDay || getLocalDateString();
+          const allMessages = state.authConfig.workers
+            .map((w) => buildWorkerDayWhatsAppMessage(w.id, dayStr))
+            .join('\n==============================\n\n');
+          document.getElementById('waMessagePreviewTextarea').value = allMessages;
+          copyTextToClipboard(allMessages, 'Mesazhet e ditës për të 6 punëtorët u gjeneruan dhe u kopjuan.');
+        });
+
+        // WhatsApp te Punëtori
+        document.getElementById('btnWorkerCopyWa').addEventListener('click', () => {
+          const workerId = state.session && state.session.workerId ? state.session.workerId : 'w1';
+          const msg = buildWorkerDayWhatsAppMessage(workerId, getLocalDateString());
+          copyTextToClipboard(msg, 'Lista e punëve të ditës u kopjua për WhatsApp.');
+        });
+
+        // Kontrolli brenda Pamjes së Punëtorit
+        document.querySelectorAll('.worker-tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.workerTab = btn.getAttribute('data-worker-tab') || 'all_active';
+            renderWorkerPortal();
+          });
+        });
+
+        document.getElementById('workerPortalSearch').addEventListener('input', (e) => {
+          state.workerSearch = e.target.value;
+          renderWorkerPortal();
+        });
+
+        document.getElementById('workerPortalTableBody').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-worker-action]');
+          if (!btn) return;
+          const action = btn.getAttribute('data-worker-action');
+          const taskId = btn.getAttribute('data-task-id');
+          const workerId = state.session && state.session.workerId ? state.session.workerId : '';
+          const task = state.tasks.find((t) => t.id === taskId && t.workerId === workerId);
+          if (!task) return;
+
+          if (action === 'complete') {
+            const dateInput = document.querySelector(`input[data-worker-complete-date="${taskId}"]`);
+            const chosenDate = (dateInput && dateInput.value) || getLocalDateString();
+            task.status = 'completed';
+            task.completedDate = chosenDate;
+            saveTasksToStorage();
+            renderWorkerPortal();
+            showToast(`Puna u shënua si e përfunduar (${formatDisplayDate(chosenDate)}).`, 'success');
+          } else if (action === 'reopen') {
+            task.status = 'in_progress';
+            task.completedDate = '';
+            saveTasksToStorage();
+            renderWorkerPortal();
+            showToast('Puna u kthye në „Duke u procesuar“.', 'info');
+          }
+        });
+
+        // Ndryshimi i ditës dhe muajit të raportit
+        document.getElementById('reportDayInput').addEventListener('change', (e) => {
+          if (e.target.value) {
+            state.reportDay = e.target.value;
+            renderReports();
+            renderWhatsAppManagerSection();
+          }
+        });
+
+        document.getElementById('reportMonthInput').addEventListener('change', (e) => {
+          if (e.target.value) {
+            state.reportMonth = e.target.value;
+            renderReports();
+          }
+        });
+
+        document.getElementById('btnTodayReport').addEventListener('click', () => {
+          const today = getLocalDateString();
+          state.reportDay = today;
+          document.getElementById('reportDayInput').value = today;
+          renderReports();
+          renderWhatsAppManagerSection();
+        });
+
+        document.getElementById('btnCurrentMonthReport').addEventListener('click', () => {
+          const currentMonth = getLocalMonthString();
+          state.reportMonth = currentMonth;
+          document.getElementById('reportMonthInput').value = currentMonth;
+          renderReports();
+        });
+
+        // Forma e punës (shtim / editim)
+        document.getElementById('taskStatus').addEventListener('change', syncCompletedDateInput);
+        document.getElementById('btnCancelEdit').addEventListener('click', resetTaskForm);
+
+        document.getElementById('taskForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+
+          const editingId = document.getElementById('editingTaskId').value;
+          const workerId = document.getElementById('taskWorker').value;
+          const client = document.getElementById('taskClient').value.trim();
+          const description = document.getElementById('taskDescription').value.trim();
+          const assignedDate = document.getElementById('taskAssignedDate').value;
+          const status = normalizeStatus(document.getElementById('taskStatus').value);
+          let completedDate = document.getElementById('taskCompletedDate').value;
+
+          if (!workerId || !client || !description || !assignedDate) {
+            showToast('Ju lutem plotësoni të gjitha fushat e detyrueshme.', 'error');
+            return;
+          }
+
+          if (status === 'completed') {
+            if (!completedDate) completedDate = getLocalDateString();
+          } else {
+            completedDate = '';
+          }
+
+          if (editingId) {
+            const idx = state.tasks.findIndex((t) => t.id === editingId);
+            if (idx !== -1) {
+              state.tasks[idx] = {
+                ...state.tasks[idx],
+                workerId,
+                client,
+                description,
+                assignedDate,
+                status,
+                completedDate,
+              };
+              showToast('Puna u përditësua me sukses.', 'success');
+            }
+          } else {
+            state.tasks.unshift({
+              id: generateId(),
+              workerId,
+              client,
+              description,
+              assignedDate,
+              status,
+              completedDate,
+              createdAt: Date.now(),
+            });
+            showToast(`Puna u caktua për ${getWorkerName(workerId)}.`, 'success');
+          }
+
+          saveTasksToStorage();
+          refreshClientOptions();
+          renderReports();
+          renderWhatsAppManagerSection();
+          renderTasksTable();
+          resetTaskForm();
+        });
+
+        // Veprimet në tabelën e punëve të Menaxherit
+        document.getElementById('tasksTableBody').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          const action = btn.getAttribute('data-action');
+          const taskId = btn.getAttribute('data-task-id');
+          const task = state.tasks.find((t) => t.id === taskId);
+          if (!task) return;
+
+          if (action === 'toggle-status') {
+            const currentSt = normalizeStatus(task.status);
+            if (currentSt === 'completed') {
+              task.status = 'in_progress';
+              task.completedDate = '';
+              showToast('Puna u kthye në „Duke u procesuar“.', 'info');
+            } else {
+              task.status = 'completed';
+              task.completedDate = getLocalDateString();
+              showToast(`Puna u shënua si e përfunduar (${formatDisplayDate(task.completedDate)}).`, 'success');
+            }
+            saveTasksToStorage();
+            renderReports();
+            renderWhatsAppManagerSection();
+            renderTasksTable();
+          } else if (action === 'edit') {
+            startEditingTask(taskId);
+          } else if (action === 'delete') {
+            openConfirmModal(
+              'Fshi punën',
+              `Jeni i sigurt që dëshironi të fshini punën „${task.description}“ për klientin „${task.client}“?`,
+              () => {
+                state.tasks = state.tasks.filter((t) => t.id !== taskId);
+                if (document.getElementById('editingTaskId').value === taskId) {
+                  resetTaskForm();
+                }
+                saveTasksToStorage();
+                refreshClientOptions();
+                renderReports();
+                renderWhatsAppManagerSection();
+                renderTasksTable();
+                showToast('Puna u fshi.', 'info');
+              }
+            );
+          }
+        });
+
+        // Veprimet e shpejta te raporti
+        document.querySelector('section[aria-labelledby="reportsHeading"]').addEventListener('click', (e) => {
+          const assignBtn = e.target.closest('.btn-assign-to-worker');
+          if (assignBtn) {
+            focusAssignFormForWorker(assignBtn.getAttribute('data-assign-worker'));
+            return;
+          }
+
+          const filterBtn = e.target.closest('.btn-filter-by-worker');
+          if (filterBtn) {
+            const wId = filterBtn.getAttribute('data-filter-worker');
+            state.filters.workerId = wId;
+            document.getElementById('filterWorker').value = wId;
+            renderTasksTable();
+            document.getElementById('tasksTableHeading').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+
+        // Filtrat
+        document.getElementById('filterSearch').addEventListener('input', (e) => {
+          state.filters.search = e.target.value;
+          renderTasksTable();
+        });
+
+        document.getElementById('filterWorker').addEventListener('change', (e) => {
+          state.filters.workerId = e.target.value;
+          renderTasksTable();
+        });
+
+        document.getElementById('filterClient').addEventListener('change', (e) => {
+          state.filters.client = e.target.value;
+          renderTasksTable();
+        });
+
+        document.getElementById('filterStatus').addEventListener('change', (e) => {
+          state.filters.status = e.target.value;
+          renderTasksTable();
+        });
+
+        document.getElementById('btnResetFilters').addEventListener('click', () => {
+          state.filters = { search: '', workerId: 'all', client: 'all', status: 'all' };
+          document.getElementById('filterSearch').value = '';
+          document.getElementById('filterWorker').value = 'all';
+          document.getElementById('filterClient').value = 'all';
+          document.getElementById('filterStatus').value = 'all';
+          renderTasksTable();
+        });
+
+        // Modali Batch
+        document.getElementById('btnOpenBatchModal').addEventListener('click', openBatchModal);
+        document.getElementById('btnCloseBatchModal').addEventListener('click', closeBatchModal);
+        document.getElementById('btnCancelBatchModal').addEventListener('click', closeBatchModal);
+
+        document.getElementById('btnApplyRowCount').addEventListener('click', () => {
+          setBatchRowCount(document.getElementById('batchRowCountPreset').value);
+        });
+
+        document.getElementById('btnAddBatchRow').addEventListener('click', () => {
+          const container = document.getElementById('batchRowsContainer');
+          container.appendChild(createBatchRowElement(container.querySelectorAll('.batch-row').length + 1));
+          updateBatchValidCount();
+        });
+
+        document.getElementById('batchRowsContainer').addEventListener('click', (e) => {
+          const removeBtn = e.target.closest('.btn-remove-batch-row');
+          if (!removeBtn) return;
+          const rows = document.querySelectorAll('#batchRowsContainer .batch-row');
+          if (rows.length <= 1) {
+            showToast('Duhet të mbetet të paktën 1 rresht.', 'info');
+            return;
+          }
+          removeBtn.closest('.batch-row').remove();
+          renumberBatchRows();
+        });
+
+        document.getElementById('batchRowsContainer').addEventListener('input', updateBatchValidCount);
+
+        document.getElementById('btnSaveBatchTasks').addEventListener('click', () => {
+          const workerId = document.getElementById('batchWorker').value;
+          const assignedDate = document.getElementById('batchAssignedDate').value || getLocalDateString();
+          const rows = document.querySelectorAll('#batchRowsContainer .batch-row');
+          const newTasks = [];
+          const todayStr = getLocalDateString();
+          const baseTime = Date.now();
+
+          rows.forEach((row, idx) => {
+            const client = row.querySelector('.batch-client').value.trim();
+            const desc = row.querySelector('.batch-desc').value.trim();
+            const status = normalizeStatus(row.querySelector('.batch-status').value);
+
+            if (client && desc) {
+              newTasks.push({
+                id: generateId(),
+                workerId,
+                client,
+                description: desc,
+                assignedDate,
+                status,
+                completedDate: status === 'completed' ? todayStr : '',
+                createdAt: baseTime - idx,
+              });
+            }
+          });
+
+          if (newTasks.length === 0) {
+            showToast('Plotësoni të paktën një rresht (Klienti + Përshkrimi i punës).', 'error');
+            return;
+          }
+
+          state.tasks = [...newTasks, ...state.tasks];
+          saveTasksToStorage();
+          refreshClientOptions();
+          renderReports();
+          renderWhatsAppManagerSection();
+          renderTasksTable();
+          closeBatchModal();
+          showToast(`U caktuan ${newTasks.length} punë për ${getWorkerName(workerId)}.`, 'success');
+        });
+
+        // Eksportimi CSV, Printimi dhe Paneli i Të Dhënave
+        document.getElementById('btnExportCsv').addEventListener('click', exportTasksToCsv);
+        document.getElementById('btnPrintReport').addEventListener('click', () => window.print());
+
+        document.getElementById('btnToggleDataTools').addEventListener('click', (e) => {
+          const panel = document.getElementById('dataManagementPanel');
+          const isHidden = panel.classList.contains('hidden');
+          panel.classList.toggle('hidden');
+          e.currentTarget.setAttribute('aria-expanded', String(isHidden));
+        });
+
+        document.getElementById('btnLoadSampleData').addEventListener('click', loadSampleData);
+        document.getElementById('btnBackupJson').addEventListener('click', backupDataJson);
+
+        document.getElementById('inputRestoreJson').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) {
+            restoreDataJson(file);
+            e.target.value = '';
+          }
+        });
+
+        document.getElementById('btnClearAllData').addEventListener('click', () => {
+          openConfirmModal(
+            'Fshi të gjitha të dhënat',
+            'Ky veprim do të fshijë përgjithmonë të gjitha punët e regjistruara nga shfletuesi. Vazhdoni?',
+            () => {
+              state.tasks = [];
+              saveTasksToStorage();
+              refreshClientOptions();
+              renderReports();
+              renderWhatsAppManagerSection();
+              renderTasksTable();
+              resetTaskForm();
+              showToast('Të gjitha punët u fshinë.', 'info');
+            }
+          );
+        });
+
+        document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirmModal);
+        document.getElementById('btnConfirmAccept').addEventListener('click', () => {
+          const action = state.pendingConfirmAction;
+          closeConfirmModal();
+          if (typeof action === 'function') action();
+        });
+      }
+
+      // Inicializimi i aplikacionit
+      function init() {
+        const today = getLocalDateString();
+        const currentMonth = getLocalMonthString();
+
+        state.reportDay = today;
+        state.reportMonth = currentMonth;
+
+        document.getElementById('reportDayInput').value = today;
+        document.getElementById('reportMonthInput').value = currentMonth;
+        document.getElementById('taskAssignedDate').value = today;
+
+        loadFromStorage();
+        syncCompletedDateInput();
+        updateFooterStats();
+        applySessionShell();
+        bindEvents();
+      }
+
+      document.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
